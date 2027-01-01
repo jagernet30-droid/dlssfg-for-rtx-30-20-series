@@ -174,6 +174,22 @@ public partial class MainWindow : Window
             InspectAndSelectGame(dialog.SelectedPath);
     }
 
+    private void BtnPickExe_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Select the game executable (.exe)",
+            Filter = "Game Executable (*.exe)|*.exe",
+            CheckFileExists = true
+        };
+
+        if (_currentScan != null && Directory.Exists(_currentScan.ResolvedDir))
+            dialog.InitialDirectory = _currentScan.ResolvedDir;
+
+        if (dialog.ShowDialog(this) == true)
+            InspectAndSelectGame(dialog.FileName);
+    }
+
     private void Window_DragOver(object sender, System.Windows.DragEventArgs e)
     {
         e.Effects = e.Data.GetDataPresent(System.Windows.DataFormats.FileDrop)
@@ -264,8 +280,8 @@ public partial class MainWindow : Window
             : _currentScan.EngineHint;
 
         TxtGameExe.Text = string.IsNullOrEmpty(_currentScan.ExeName)
-            ? _currentScan.ResolvedDir
-            : _currentScan.ExeName;
+            ? "Detected exe: none found"
+            : $"Detected exe: {_currentScan.ExeName}";
 
         if (_currentScan.IsRunning)
         {

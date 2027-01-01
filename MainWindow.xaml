@@ -233,12 +233,22 @@
                                                        Foreground="{StaticResource TextSecondary}"/>
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock x:Name="TxtGameExe"
-                                               Text="SilverPalace-Win64-Shipping.exe · Unreal Engine"
-                                               FontSize="12"
-                                               Foreground="{StaticResource TextSecondary}"
-                                               Margin="0,3,0,0"
-                                               TextTrimming="CharacterEllipsis"/>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,4,0,0">
+                                        <TextBlock x:Name="TxtGameExe"
+                                                   Text="Detected exe: SilverPalace-Win64-Shipping.exe"
+                                                   FontSize="12"
+                                                   Foreground="{StaticResource TextSecondary}"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MaxWidth="300"/>
+                                        <Button Content="Pick .exe…"
+                                                Style="{StaticResource QuietButton}"
+                                                FontSize="11.5"
+                                                Padding="6,1"
+                                                Margin="6,0,0,0"
+                                                VerticalAlignment="Center"
+                                                Click="BtnPickExe_Click"/>
+                                    </StackPanel>
                                 </StackPanel>
 
                                 <Button Grid.Column="1"
