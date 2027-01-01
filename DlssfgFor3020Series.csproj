@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>DlssfgFor3020Series</AssemblyName>
+    <RootNamespace>DlssfgFor3020Series</RootNamespace>
+    <Version>0.1.0</Version>
+    <Product>DLSSFG for 30/20 Series</Product>
+    <Description>Simple one-setup DLSS Frame Generation installer for RTX 30/20 series GPUs.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SharpCompress" Version="0.37.2" />
+  </ItemGroup>
+
+</Project>
