@@ -2,8 +2,6 @@
 
 Get **DLSS Frame Generation** working on your **RTX 30 or 20 series GPU** in one simple setup — made for gacha games (like *Silver Palace*, *NTE*, *Wuthering Waves*, etc.) that normally reject standard DLL injectors, and works on regular single-player PC games too.
 
-No manual file hunting, no 7-Zip needed, no OptiScaler startup splash screen.
-
 ### Tested on my system
 Running **Silver Palace** at **165 FPS** (DLSS Quality + 2x Frame Generation) on:
 - **GPU:** NVIDIA GeForce RTX 3070
