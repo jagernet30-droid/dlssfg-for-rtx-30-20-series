@@ -1,7 +1,7 @@
 <Window x:Class="DlssfgFor3020Series.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DLSSFG for 30/20 Series"
+        Title="DLSSFG for RTX 30 / 20 Series"
         Width="540"
         Height="640"
         MinWidth="480"
@@ -29,7 +29,7 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel>
-                <TextBlock Text="DLSSFG for 30/20 Series"
+                <TextBlock Text="DLSSFG for RTX 30 / 20 Series"
                            FontSize="19"
                            FontWeight="SemiBold"
                            Foreground="{StaticResource TextPrimary}"/>
