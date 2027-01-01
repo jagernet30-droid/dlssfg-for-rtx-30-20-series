@@ -7,14 +7,16 @@
   <meta name="description" content="Get DLSS Frame Generation working on RTX 30 and 20 series GPUs in one simple setup — built for gacha games and regular PC games." />
   <style>
     :root {
-      --bg: #f5f5f7;
-      --surface: #ffffff;
-      --border: #e2e2e7;
-      --text: #1d1d1f;
-      --muted: #6e6e73;
-      --subtle: #8e8e93;
-      --accent: #0071e3;
-      --accent-hover: #0077ed;
+      --bg: #0b0d12;
+      --surface: #121620;
+      --surface-2: #181d2a;
+      --border: #232a3b;
+      --text: #eef1f6;
+      --muted: #98a2b3;
+      --subtle: #6b7486;
+      --accent: #76b900;
+      --accent-hover: #86d100;
+      --accent-text: #091003;
       --radius: 12px;
     }
 
@@ -22,7 +24,9 @@
 
     body {
       margin: 0;
-      background: var(--bg);
+      background:
+        radial-gradient(900px 420px at 50% -120px, rgba(118, 185, 0, 0.12), transparent 65%),
+        var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
       line-height: 1.55;
@@ -30,29 +34,42 @@
     }
 
     .wrap {
-      max-width: 780px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 48px 20px 64px;
+      padding: 52px 20px 64px;
     }
 
-    /* Header / Hero */
+    /* Hero */
     .hero {
       text-align: center;
-      margin-bottom: 40px;
+      margin-bottom: 42px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(118, 185, 0, 0.1);
+      border: 1px solid rgba(118, 185, 0, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
     }
 
     .hero h1 {
-      font-size: clamp(28px, 4.5vw, 38px);
-      font-weight: 650;
-      letter-spacing: -0.02em;
+      font-size: clamp(30px, 5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
       margin: 0 0 12px;
+      color: #ffffff;
     }
 
     .hero p {
       font-size: 16px;
       color: var(--muted);
-      max-width: 560px;
-      margin: 0 auto 24px;
+      max-width: 580px;
+      margin: 0 auto 26px;
     }
 
     .actions {
@@ -67,17 +84,17 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 20px;
+      padding: 11px 22px;
       border-radius: 9px;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 14.5px;
+      font-weight: 650;
       text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .btn-primary {
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-text);
     }
     .btn-primary:hover { background: var(--accent-hover); }
 
@@ -86,39 +103,24 @@
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .btn-secondary:hover { background: #efeff2; }
+    .btn-secondary:hover {
+      background: var(--surface-2);
+      border-color: #343e56;
+    }
 
     .meta {
       font-size: 12.5px;
       color: var(--subtle);
     }
 
-    /* App Screenshot */
-    .app-preview {
-      margin: 28px auto 0;
-      max-width: 440px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 8px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.05);
-    }
-
-    .app-preview img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 7px;
-    }
-
-    /* Sections */
+    /* Section Headings */
     .section-label {
       font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
+      font-weight: 650;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--subtle);
-      margin: 40px 0 10px 4px;
+      margin: 38px 0 10px 4px;
     }
 
     .card {
@@ -128,7 +130,82 @@
       padding: 20px 22px;
     }
 
-    /* Steps */
+    /* Proof First */
+    .proof-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .proof-title {
+      font-size: 15.5px;
+      font-weight: 650;
+      color: #ffffff;
+    }
+
+    .proof-specs {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .proof-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .proof-grid { grid-template-columns: 1fr; }
+    }
+
+    .proof-item { margin: 0; }
+
+    .proof-item img {
+      display: block;
+      width: 100%;
+      height: 235px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #080a0e;
+    }
+
+    .proof-item figcaption {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 7px;
+      text-align: center;
+    }
+
+    /* Installer + Steps */
+    .installer-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .installer-grid { grid-template-columns: 1fr; }
+    }
+
+    .app-frame {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+    }
+
+    .app-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+
     .steps {
       list-style: none;
       margin: 0;
@@ -137,9 +214,9 @@
 
     .steps li {
       display: flex;
-      gap: 14px;
-      padding: 12px 0;
-      border-bottom: 1px solid #ececf0;
+      gap: 13px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
     }
     .steps li:first-child { padding-top: 0; }
     .steps li:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -148,10 +225,10 @@
       flex: 0 0 24px;
       height: 24px;
       border-radius: 50%;
-      background: #efeff2;
-      color: var(--text);
+      background: rgba(118, 185, 0, 0.14);
+      color: var(--accent);
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -161,7 +238,8 @@
     .step-title {
       font-size: 14.5px;
       font-weight: 600;
-      margin-bottom: 2px;
+      color: #ffffff;
+      margin-bottom: 3px;
     }
 
     .step-desc {
@@ -169,43 +247,14 @@
       color: var(--muted);
     }
 
-    /* Proof Gallery */
-    .proof-head {
-      font-size: 14px;
-      color: var(--muted);
-      margin: 0 0 14px;
-    }
-
-    .proof-head strong { color: var(--text); }
-
-    .proof-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 600px) {
-      .proof-grid { grid-template-columns: 1fr; }
-    }
-
-    .proof-item {
-      margin: 0;
-    }
-
-    .proof-item img {
-      display: block;
-      width: 100%;
-      height: 210px;
-      object-fit: cover;
-      border-radius: 8px;
+    code {
+      font-family: Consolas, ui-monospace, monospace;
+      font-size: 12.5px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-    }
-
-    .proof-item figcaption {
-      font-size: 12px;
-      color: var(--subtle);
-      margin-top: 6px;
-      text-align: center;
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #d6deeb;
     }
 
     /* Footer */
@@ -220,19 +269,22 @@
       gap: 8px;
     }
 
+    footer strong { color: var(--text); }
+
     footer a {
-      color: var(--text);
-      text-decoration: underline;
-      text-underline-offset: 2px;
+      color: var(--accent);
+      text-decoration: none;
     }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
   <main class="wrap">
     <section class="hero">
+      <div class="pill">RTX 30 &amp; 20 Series &middot; Windows 10 / 11</div>
       <h1>DLSSFG for RTX 30 / 20 Series</h1>
       <p>
-        Get DLSS Frame Generation working on RTX 30 and 20 series GPUs in one simple setup —
+        Get native DLSS Frame Generation working on your RTX 30 or 20 series GPU in one simple setup —
         built for gacha games and regular PC games alike.
       </p>
 
@@ -244,52 +296,22 @@
         </a>
         <a class="btn btn-secondary"
            href="https://github.com/jagernet30-droid/dlssfg-for-rtx-30-20-series">
-          View on GitHub
+          GitHub
         </a>
       </div>
 
       <div class="meta" id="releaseMeta">
-        Windows 10/11 &middot; Free &amp; Open Source &middot; No 7-Zip needed
-      </div>
-
-      <div class="app-preview">
-        <img src="screenshot.png" alt="DLSSFG for RTX 30 / 20 Series app window" />
+        Free &amp; Open Source &middot; Auto-updates tools &middot; No 7-Zip needed
       </div>
     </section>
 
-    <div class="section-label">How it works</div>
+    <!-- Proof First -->
+    <div class="section-label">In-Game Proof</div>
     <section class="card">
-      <ol class="steps">
-        <li>
-          <span class="step-num">1</span>
-          <div>
-            <div class="step-title">Auto-downloads the latest tools</div>
-            <div class="step-desc">Pulls the latest OptiScaler and dlssg_for_sm86 releases directly from GitHub on launch.</div>
-          </div>
-        </li>
-        <li>
-          <span class="step-num">2</span>
-          <div>
-            <div class="step-title">Drop any game or launcher folder</div>
-            <div class="step-desc">Skips launchers to find the real game .exe, checks if DLSS-G is present, and detects anti-cheat automatically.</div>
-          </div>
-        </li>
-        <li>
-          <span class="step-num">3</span>
-          <div>
-            <div class="step-title">One-click install &amp; clean uninstall</div>
-            <div class="step-desc">Uses OptiScaler (<code>winmm.dll</code>) + SM86 ASI with splash disabled on anti-cheat games, or lightweight standalone SM86 on normal games.</div>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <div class="section-label">Tested on my system</div>
-    <section class="card">
-      <p class="proof-head">
-        <strong>Silver Palace</strong> running at <strong>165 FPS</strong> (DLSS Quality + 2x Frame Generation) on
-        <strong>RTX 3070</strong> &middot; Ryzen 5 5600X3D &middot; 16 GB RAM &middot; Windows 11 Pro.
-      </p>
+      <div class="proof-top">
+        <div class="proof-title">Silver Palace &mdash; 165 FPS (2x DLSS Frame Gen)</div>
+        <div class="proof-specs">RTX 3070 &middot; Ryzen 5 5600X3D &middot; 16 GB RAM &middot; Win 11 Pro</div>
+      </div>
       <div class="proof-grid">
         <figure class="proof-item">
           <a href="silver-palace-fps.jpg" target="_blank" rel="noopener">
@@ -301,14 +323,47 @@
           <a href="silver-palace-settings.jpg" target="_blank" rel="noopener">
             <img src="silver-palace-settings.jpg" alt="Silver Palace DLSS 2x Frame Generation settings" />
           </a>
-          <figcaption>DLSS Quality + 2x Frame Generation</figcaption>
+          <figcaption>DLSS Quality + 2x Multi Frame Generation</figcaption>
         </figure>
+      </div>
+    </section>
+
+    <!-- Installer Photo + How It Works -->
+    <div class="section-label">The Installer</div>
+    <section class="card">
+      <div class="installer-grid">
+        <div class="app-frame">
+          <img src="screenshot.png" alt="DLSSFG for RTX 30 / 20 Series installer window" />
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-num">1</span>
+            <div>
+              <div class="step-title">Auto-downloads the latest tools</div>
+              <div class="step-desc">Checks GitHub on launch for the latest OptiScaler and dlssg_for_sm86 releases and extracts them natively.</div>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div>
+              <div class="step-title">Drop any game or launcher folder</div>
+              <div class="step-desc">Skips launchers to find the real game <code>.exe</code>, checks DLSS-G support, and detects anti-cheat automatically.</div>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div>
+              <div class="step-title">One-click install &amp; clean uninstall</div>
+              <div class="step-desc">Uses OptiScaler (<code>winmm.dll</code>) + SM86 ASI (splash disabled) on anti-cheat games, or lightweight standalone SM86 on regular games.</div>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 
     <footer>
       <div>
-        <strong>Credits:</strong> Wrapper only — all frame-generation and upscaler work belongs to
+        <strong>Credits:</strong> Installer/updater wrapper only — all frame-generation and upscaler work belongs to
         <a href="https://github.com/sdli1995/dlssg_for_sm86" target="_blank" rel="noopener">sdli1995/dlssg_for_sm86</a>
         and
         <a href="https://github.com/optiscaler/OptiScaler" target="_blank" rel="noopener">optiscaler/OptiScaler</a>.
@@ -320,7 +375,6 @@
   </main>
 
   <script>
-    // Automatically resolves the direct .exe download link once a public GitHub Release exists
     fetch("https://api.github.com/repos/jagernet30-droid/dlssfg-for-rtx-30-20-series/releases/latest")
       .then(r => r.ok ? r.json() : null)
       .then(rel => {
