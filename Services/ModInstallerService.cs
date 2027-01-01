@@ -6,6 +6,7 @@ using DlssfgFor3020Series.Models;
 using SharpCompress.Archives;
 using SharpCompress.Archives.SevenZip;
 using SharpCompress.Common;
+using SharpCompress.Readers;
 
 namespace DlssfgFor3020Series.Services;
 
@@ -68,11 +69,22 @@ public class ModInstallerService
 
             try
             {
+                // Stage & extract BOTH archives in temp before touching the game folder
                 progress?.Report("Extracting dlssg_for_sm86…");
                 ZipFile.ExtractToDirectory(_vault.GetToolPath(sm86Info), tmpSm86, true);
                 var sRoot = FindExtractedRoot(tmpSm86, "dlssg_sm86.ini");
                 var sm86Dll = Directory.EnumerateFiles(sRoot, "*.dll").FirstOrDefault()
                     ?? throw new InvalidOperationException("Could not find dlssg_for_sm86 DLL inside archive.");
+
+                string oRoot = "";
+                if (needOpti && optiInfo != null)
+                {
+                    progress?.Report("Extracting OptiScaler…");
+                    ExtractSevenZip(_vault.GetToolPath(optiInfo), tmpOpti);
+                    oRoot = FindExtractedRoot(tmpOpti, "OptiScaler.dll");
+                    if (!File.Exists(Path.Combine(oRoot, "OptiScaler.dll")))
+                        throw new InvalidOperationException("OptiScaler.dll was not found inside the OptiScaler archive.");
+                }
 
                 progress?.Report("Cleaning previous mod files…");
                 CleanGameFolder(dir, state);
@@ -89,10 +101,6 @@ public class ModInstallerService
 
                 if (needOpti && optiInfo != null)
                 {
-                    progress?.Report("Extracting OptiScaler…");
-                    ExtractSevenZip(_vault.GetToolPath(optiInfo), tmpOpti);
-                    var oRoot = FindExtractedRoot(tmpOpti, "OptiScaler.dll");
-
                     var optiSubDir = Path.Combine(oRoot, "OptiScaler");
                     if (Directory.Exists(optiSubDir))
                         CopyDirectory(optiSubDir, Path.Combine(dir, "OptiScaler"));
@@ -221,14 +229,12 @@ public class ModInstallerService
     private static void ExtractSevenZip(string archivePath, string destDir)
     {
         using var archive = SevenZipArchive.Open(archivePath);
-        foreach (var entry in archive.Entries.Where(e => !e.IsDirectory))
+        using var reader = archive.ExtractAllEntries();
+        reader.WriteAllToDirectory(destDir, new ExtractionOptions
         {
-            entry.WriteToDirectory(destDir, new ExtractionOptions
-            {
-                ExtractFullPath = true,
-                Overwrite = true
-            });
-        }
+            ExtractFullPath = true,
+            Overwrite = true
+        });
     }
 
     private static string FindExtractedRoot(string extractDir, string markerFile)

@@ -9,7 +9,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>DlssfgFor3020Series</AssemblyName>
     <RootNamespace>DlssfgFor3020Series</RootNamespace>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <Product>DLSSFG for 30/20 Series</Product>
     <Description>Simple one-setup DLSS Frame Generation installer for RTX 30/20 series GPUs.</Description>
   </PropertyGroup>
