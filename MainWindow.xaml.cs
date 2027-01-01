@@ -27,9 +27,7 @@ public partial class MainWindow : Window
         _installer = new ModInstallerService(_vault);
         _state = _vault.LoadTracker();
 
-        foreach (var proxy in ModInstallerService.AllProxies)
-            CmbProxy.Items.Add(proxy);
-        CmbProxy.SelectedItem = "winmm.dll";
+        PopulateProxyDropdown(Array.Empty<string>(), "winmm.dll");
 
         RefreshTrackedGamesList();
         Loaded += async (_, _) => await CheckToolsAsync();
@@ -221,40 +219,91 @@ public partial class MainWindow : Window
         }
     }
 
+    private bool _suppressSelectionEvents;
+
     private void ApplyDefaultsToAdvancedControls(GameScanResult scan)
     {
-        if (scan.TrackedRecord != null)
+        _suppressSelectionEvents = true;
+        try
         {
-            SelectComboTag(CmbMode, scan.TrackedRecord.Mode);
-            CmbProxy.SelectedItem = scan.TrackedRecord.Proxy;
-            ChkNightly.IsChecked = scan.TrackedRecord.UseNightly;
-            ChkDisableSplash.IsChecked = scan.TrackedRecord.DisableSplash;
-            ChkVram12.IsChecked = scan.TrackedRecord.SpoofVram12;
-            ChkDebugHud.IsChecked = scan.TrackedRecord.DebugHud;
-            ChkEngineIni.IsChecked = scan.TrackedRecord.PatchEngineIni;
+            if (scan.TrackedRecord != null)
+            {
+                SelectComboTag(CmbMode, scan.TrackedRecord.Mode);
+                PopulateProxyDropdown(scan.OccupiedProxies, scan.TrackedRecord.Proxy);
+                ChkNightly.IsChecked = scan.TrackedRecord.UseNightly;
+                ChkDisableSplash.IsChecked = scan.TrackedRecord.DisableSplash;
+                ChkVram12.IsChecked = scan.TrackedRecord.SpoofVram12;
+                ChkDebugHud.IsChecked = scan.TrackedRecord.DebugHud;
+                ChkEngineIni.IsChecked = scan.TrackedRecord.PatchEngineIni;
+            }
+            else if (!string.IsNullOrEmpty(scan.DetectedAntiCheat))
+            {
+                // Anti-cheat detected: default to OptiScaler + SM86 ASI using first free proxy (preferring winmm.dll)
+                SelectComboTag(CmbMode, "OptiWithSM86");
+                var bestProxy = PickFirstFreeProxy(scan.OccupiedProxies, preferWinmm: true);
+                PopulateProxyDropdown(scan.OccupiedProxies, bestProxy);
+                ChkNightly.IsChecked = true;
+                ChkDisableSplash.IsChecked = true;
+                ChkVram12.IsChecked = false;
+                ChkDebugHud.IsChecked = false;
+                ChkEngineIni.IsChecked = scan.EngineHint == "Unreal Engine";
+            }
+            else
+            {
+                // No anti-cheat detected: Standalone SM86 using first free proxy (preferring version.dll)
+                SelectComboTag(CmbMode, "StandaloneSM86");
+                var bestProxy = PickFirstFreeProxy(scan.OccupiedProxies, preferWinmm: false);
+                PopulateProxyDropdown(scan.OccupiedProxies, bestProxy);
+                ChkNightly.IsChecked = true;
+                ChkDisableSplash.IsChecked = true;
+                ChkVram12.IsChecked = false;
+                ChkDebugHud.IsChecked = false;
+                ChkEngineIni.IsChecked = false;
+            }
         }
-        else if (!string.IsNullOrEmpty(scan.DetectedAntiCheat))
+        finally
         {
-            // Anti-cheat detected: default to OptiScaler (winmm.dll) + SM86 ASI bridge
-            SelectComboTag(CmbMode, "OptiWithSM86");
-            CmbProxy.SelectedItem = "winmm.dll";
-            ChkNightly.IsChecked = true;
-            ChkDisableSplash.IsChecked = true;
-            ChkVram12.IsChecked = false;
-            ChkDebugHud.IsChecked = false;
-            ChkEngineIni.IsChecked = scan.EngineHint == "Unreal Engine";
+            _suppressSelectionEvents = false;
         }
-        else
+    }
+
+    private void PopulateProxyDropdown(IEnumerable<string> occupiedList, string preferredProxy)
+    {
+        var occupied = new HashSet<string>(occupiedList, StringComparer.OrdinalIgnoreCase);
+        CmbProxy.Items.Clear();
+        ComboBoxItem? toSelect = null;
+
+        foreach (var proxy in ModInstallerService.AllProxies)
         {
-            // No anti-cheat detected: OptiScaler is not needed, use lighter Standalone SM86
-            SelectComboTag(CmbMode, "StandaloneSM86");
-            CmbProxy.SelectedItem = "version.dll";
-            ChkNightly.IsChecked = true;
-            ChkDisableSplash.IsChecked = true;
-            ChkVram12.IsChecked = false;
-            ChkDebugHud.IsChecked = false;
-            ChkEngineIni.IsChecked = false;
+            var isUsed = occupied.Contains(proxy);
+            var item = new ComboBoxItem
+            {
+                Content = isUsed ? $"{proxy}  (in use)" : proxy,
+                Tag = proxy
+            };
+            CmbProxy.Items.Add(item);
+            if (proxy.Equals(preferredProxy, StringComparison.OrdinalIgnoreCase))
+                toSelect = item;
         }
+
+        CmbProxy.SelectedItem = toSelect ?? (CmbProxy.Items.Count > 0 ? CmbProxy.Items[0] : null);
+    }
+
+    private static string PickFirstFreeProxy(IEnumerable<string> occupiedList, bool preferWinmm)
+    {
+        var occupied = new HashSet<string>(occupiedList, StringComparer.OrdinalIgnoreCase);
+        var order = preferWinmm
+            ? new[] { "winmm.dll", "dbghelp.dll", "version.dll", "dinput8.dll", "dxgi.dll", "d3d12.dll" }
+            : new[] { "version.dll", "winmm.dll", "dbghelp.dll", "dinput8.dll", "dxgi.dll", "d3d12.dll" };
+
+        return order.FirstOrDefault(p => !occupied.Contains(p)) ?? order[0];
+    }
+
+    private string GetSelectedProxy()
+    {
+        if (CmbProxy.SelectedItem is ComboBoxItem item && item.Tag is string tag)
+            return tag;
+        return "winmm.dll";
     }
 
     private void UpdateSelectedGameView()
@@ -305,6 +354,22 @@ public partial class MainWindow : Window
         }
 
         TxtPresetNote.Visibility = Visibility.Collapsed;
+
+        // Show note if any foreign proxy DLLs were detected in the game folder
+        if (_currentScan.OccupiedProxies.Count > 0)
+        {
+            var usedNames = string.Join(", ", _currentScan.OccupiedProxies);
+            var chosenProxy = GetSelectedProxy();
+            var isOverwriting = _currentScan.OccupiedProxies.Any(p => p.Equals(chosenProxy, StringComparison.OrdinalIgnoreCase));
+            TxtOccupiedNote.Text = isOverwriting
+                ? $"Warning: {chosenProxy} is already in use by another mod/loader."
+                : $"Existing {usedNames} detected (kept untouched) — using {chosenProxy}.";
+            TxtOccupiedNote.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            TxtOccupiedNote.Visibility = Visibility.Collapsed;
+        }
 
         var toolsReady = ToolsAreCachedForCurrentSelection();
         BtnInstallGame.IsEnabled = !_isBusy && !_currentScan.IsRunning && toolsReady;
@@ -360,6 +425,22 @@ public partial class MainWindow : Window
         }
 
         var options = ReadInstallOptions();
+
+        // Protect foreign proxy DLLs (other mods, ReShade, loaders, etc.) from accidental overwrite
+        if (_currentScan.OccupiedProxies.Any(p => p.Equals(options.Proxy, StringComparison.OrdinalIgnoreCase)))
+        {
+            var overwrite = System.Windows.MessageBox.Show(
+                this,
+                $"{options.Proxy} already exists in this game folder (likely from another mod or loader).\n\nPick a different Proxy DLL instead, or click Yes to overwrite it.",
+                "Proxy DLL Already In Use",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+
+            if (overwrite != MessageBoxResult.Yes)
+                return;
+        }
+
         SetBusy(true, $"Installing to {_currentScan.DisplayName}…");
 
         try
@@ -472,14 +553,24 @@ public partial class MainWindow : Window
 
     private void CmbMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (CmbProxy == null || CmbMode.SelectedItem is not ComboBoxItem item) return;
+        if (_suppressSelectionEvents || CmbProxy == null || CmbMode.SelectedItem is not ComboBoxItem item) return;
         var mode = item.Tag?.ToString() ?? "OptiWithSM86";
         var isOpti = mode == "OptiWithSM86";
-        CmbProxy.SelectedItem = isOpti ? "winmm.dll" : "version.dll";
+        var occupied = _currentScan?.OccupiedProxies ?? (IEnumerable<string>)Array.Empty<string>();
+        var best = PickFirstFreeProxy(occupied, preferWinmm: isOpti);
+        _suppressSelectionEvents = true;
+        PopulateProxyDropdown(occupied, best);
+        _suppressSelectionEvents = false;
         if (ChkNightly != null) ChkNightly.IsEnabled = isOpti;
         if (ChkDisableSplash != null) ChkDisableSplash.IsEnabled = isOpti;
         if (ChkVram12 != null) ChkVram12.IsEnabled = isOpti;
         if (_currentScan != null) UpdateSelectedGameView();
+    }
+
+    private void CmbProxy_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressSelectionEvents || _currentScan == null) return;
+        UpdateSelectedGameView();
     }
 
     private void RefreshTrackedGamesList()
@@ -552,7 +643,7 @@ public partial class MainWindow : Window
         return new InstallOptions
         {
             Mode = mode,
-            Proxy = CmbProxy.SelectedItem?.ToString() ?? (mode == "OptiWithSM86" ? "winmm.dll" : "version.dll"),
+            Proxy = GetSelectedProxy(),
             UseNightly = ChkNightly.IsChecked != false,
             DisableSplash = ChkDisableSplash.IsChecked != false,
             SpoofVram12 = ChkVram12.IsChecked == true,

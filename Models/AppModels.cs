@@ -65,6 +65,7 @@ public class GameScanResult
     public string DisplayName { get; set; } = "";
     public string EngineHint { get; set; } = "Unknown";
     public string DetectedAntiCheat { get; set; } = "";
+    public List<string> OccupiedProxies { get; set; } = new();
     public List<DetectedDll> FoundDlls { get; set; } = new();
     public SupportLevel SupportLevel { get; set; } = SupportLevel.NoUpscalerFound;
     public string SupportHeadline { get; set; } = "";

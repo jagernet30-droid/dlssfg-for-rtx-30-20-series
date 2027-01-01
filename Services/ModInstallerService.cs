@@ -132,7 +132,17 @@ public class ModInstallerService
                 }
                 else
                 {
-                    File.Copy(sm86Dll, Path.Combine(dir, dllName), true);
+                    // Standalone dlssg_for_sm86: use root version.dll or alternatives\<dllName>
+                    var standaloneSrc = Path.Combine(sRoot, dllName);
+                    if (!File.Exists(standaloneSrc))
+                    {
+                        var altPath = Path.Combine(sRoot, "alternatives", dllName);
+                        if (File.Exists(altPath))
+                            standaloneSrc = altPath;
+                        else
+                            standaloneSrc = sm86Dll;
+                    }
+                    File.Copy(standaloneSrc, Path.Combine(dir, dllName), true);
                 }
 
                 // Configure dlssg_sm86.ini
@@ -186,9 +196,7 @@ public class ModInstallerService
     {
         if (!Directory.Exists(dir)) return;
 
-        foreach (var proxy in AllProxies)
-            DeleteIfExists(Path.Combine(dir, proxy));
-
+        // Only delete proxy DLLs & files that WE installed (never touch foreign mod/loader DLLs)
         if (state.Games.TryGetValue(dir, out var tracked))
         {
             foreach (var rel in tracked.InstalledFiles)

@@ -81,6 +81,7 @@ public class GameScanner
         var isRunning = IsProcessRunning(exeName);
 
         tracker.Games.TryGetValue(resolvedDir, out var tracked);
+        var occupiedProxies = DetectOccupiedProxies(resolvedDir, tracked);
 
         var displayName = tracked?.DisplayName ?? InferDisplayName(resolvedDir, exeName);
 
@@ -92,6 +93,7 @@ public class GameScanner
             DisplayName = displayName,
             EngineHint = engineHint,
             DetectedAntiCheat = antiCheat,
+            OccupiedProxies = occupiedProxies,
             FoundDlls = dlls,
             SupportLevel = level,
             SupportHeadline = headline,
@@ -279,6 +281,22 @@ public class GameScanner
         catch { }
 
         return "";
+    }
+
+    private static List<string> DetectOccupiedProxies(string resolvedDir, TrackedGame? tracked)
+    {
+        var ownedFiles = new HashSet<string>(
+            tracked?.InstalledFiles ?? Enumerable.Empty<string>(),
+            StringComparer.OrdinalIgnoreCase);
+
+        var occupied = new List<string>();
+        foreach (var proxy in ModInstallerService.AllProxies)
+        {
+            if (ownedFiles.Contains(proxy)) continue;
+            if (File.Exists(Path.Combine(resolvedDir, proxy)))
+                occupied.Add(proxy);
+        }
+        return occupied;
     }
 
     private static string InferDisplayName(string resolvedDir, string exeName)
